@@ -4,44 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virtual Room with A-Frame</title>
-<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+body{margin:0}
+#panel{position:fixed;z-index:9999;top:8px;left:8px;color:white;background:#172b39;padding:8px;border-radius:8px}
+button{padding:10px}
+#status{font:14px sans-serif}
+</style>
 </head>
 <body>
-<a-scene background="color: #D9E8F0">
-<!-- Floor and walls (back wall colour changed to sage green) -->
+<div id="panel">
+<span id="design">
+<button onclick="color('#E8799F')">Pink Chair</button>
+<button onclick="color('#C62828')">Red Chair</button>
+<button onclick="color('#1565C0')">Blue Chair</button>
+<button onclick="moveChair(-1.5)">Layout A</button>
+<button onclick="moveChair(1.5)">Layout B</button>
+<button onclick="wall('#E8DCC8')">Beige Wall</button>
+<button onclick="wall('#8A9A7B')">Green Wall</button>
+<button onclick="wall('#8B5E3C')">Brown Wall</button>
+<button onclick="resetRoom()">Reset</button>
+</span>
+<button id="enter">Enter VR</button>
+<button id="exit" hidden>Exit VR</button>
+<button id="reset" hidden>Recenter</button>
+<span id="status"></span>
+</div>
+<a-scene vr-mode-ui="enabled: false" background="color: #D9E8F0">
 <a-box position="0 -0.05 -2" width="5" height="0.1" depth="4" color="#B98E66"></a-box>
-<a-box position="0 1.5 -4" width="5" height="3" depth="0.1" color="#8B5E3C"></a-box>
+<a-box id="backWall" position="0 1.5 -4" width="5" height="3" depth="0.1" color="#8A9A7B"></a-box>
 <a-box position="-2.5 1.5 -2" width="0.1" height="3" depth="4" color="#E9DFCF"></a-box>
 <a-box position="2.5 1.5 -2" width="0.1" height="3" depth="4" color="#E9DFCF"></a-box>
-<!-- Rug -->
-<a-box position="0.3 0.01 -2.2" width="3" height="0.02" depth="2.2" color="#E8D8BE"></a-box>
-<!-- Chair (moved from x=0 to x=1) -->
-<a-entity id="chair" position="1 0 -2">
-<a-box position="0 0.5 0" width="1" height="0.1" depth="1" color="#D94B45"></a-box>
-<a-box position="0 1 -0.45" width="1" height="1" depth="0.1" color="#D94B45"></a-box>
-<a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-<a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-<a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-<a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
+<a-box position="0 0.01 -2.2" width="3" height="0.02" depth="2.2" color="#E8D8BE"></a-box>
+<a-entity id="chair" position="0 0 -2">
+<a-box class="chairColor" position="0 0.5 0" width="1" height="0.1" depth="1" color="#E8799F"></a-box>
+<a-box class="chairColor" position="0 1 -0.45" width="1" height="1" depth="0.1" color="#E8799F"></a-box>
+<a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#6B4A32"></a-box>
+<a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#6B4A32"></a-box>
+<a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#6B4A32"></a-box>
+<a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#6B4A32"></a-box>
 </a-entity>
-<!-- Wall art -->
 <a-box position="0.6 1.9 -3.92" width="1.2" height="0.8" depth="0.05" color="#6B4A32"></a-box>
 <a-box position="0.6 1.9 -3.88" width="1.05" height="0.65" depth="0.03" color="#F4EBDD"></a-box>
 <a-circle position="0.6 1.9 -3.85" radius="0.2" color="#C8693F"></a-circle>
-<!-- Window on the left wall -->
 <a-box position="-2.43 1.7 -2.4" width="0.04" height="1.3" depth="1.5" color="#6B4A32"></a-box>
 <a-box position="-2.40 1.7 -2.4" width="0.04" height="1.15" depth="1.35" color="#BFE3F5"></a-box>
 <a-box position="-2.37 1.7 -2.4" width="0.03" height="1.15" depth="0.06" color="#6B4A32"></a-box>
-<!-- Plant -->
 <a-cylinder position="-1.8 0.25 -3.4" radius="0.25" height="0.5" color="#C8693F"></a-cylinder>
 <a-sphere position="-1.8 0.85 -3.4" radius="0.42" color="#4F7A4A"></a-sphere>
 <a-sphere position="-1.65 1.2 -3.4" radius="0.28" color="#5F8C55"></a-sphere>
-<!-- Side table and lamp -->
 <a-cylinder position="2 0.55 -3.1" radius="0.3" height="0.06" color="#8B5E3C"></a-cylinder>
 <a-cylinder position="2 0.27 -3.1" radius="0.05" height="0.54" color="#6B4A32"></a-cylinder>
 <a-cylinder position="2 0.75 -3.1" radius="0.03" height="0.36" color="#6B4A32"></a-cylinder>
 <a-cone position="2 1.02 -3.1" radius-bottom="0.25" radius-top="0.14" height="0.28" color="#F6D58E"></a-cone>
-<a-camera position="0 1.6 0" look-controls wasd-controls="acceleration: 18"></a-camera>
+<a-camera id="view" position="0 1.6 0" look-controls="magicWindowTrackingEnabled: false" wasd-controls="acceleration: 18"></a-camera>
 </a-scene>
-</body>
-</html>
+<script>
+function color(c){document.querySelectorAll(".chairColor").forEach(e=>e.setAttribute("color",c));}
+function moveChair(x){document.querySelector("#chair").setAttribute("position",{x,y:0,z:-2});}
+function wall(c){document.querySelector("#backWall").setAttribute("color",c);}
+function resetRoom(){color("#E8799F");moveChair(0);wall("#8A9A7B");}
+const scene=document.querySelector('a-scene'), view=document.querySelector('#view');
+const enter=document.querySelector('#enter'), exit=document.querySelector('#exit'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
+scene.addEventListener('loaded',()=>{
+ const T=AFRAME.THREE, renderer=scene.renderer, stereo=new T.StereoCamera();
+ stereo.eyeSep=0.064; stereo.aspect=0.5;
+ const original=renderer.render.bind(renderer), size=new T.Vector2();
+ let active=false, saved, raw=null, reference=null;
+ const euler=new T.Euler(), q=new T.Quaternion(), z=new T.Vector3(0,0,1), fix=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+ const rad=T.MathUtils.degToRad;
+ function orientation(e){
+   if(e.alpha==null||e.beta==null||e.gamma==null)return;
+   const angle=screen.orientation?.angle ?? window.orientation ?? 0;
+   euler.set(rad(e.beta),rad(e.alpha),-rad(e.gamma),'YXZ');
+   raw=new T.Quaternion().setFromEuler(euler).multiply(fix).multiply(q.setFromAxisAngle(z,-rad(angle)));
+   if(!reference){reference=raw.clone();status.textContent='Tracking active';}
+   view.object3D.quaternion.copy(saved.rotation).multiply(reference.clone().invert().multiply(raw));
+ }
+ renderer.render=function(world,camera){
+   if(!active || camera!==scene.camera)return original(world,camera);
+   camera.updateMatrixWorld(true); stereo.update(camera);
+   renderer.getSize(size); const w=Math.floor(size.x/2), h=size.y;
+   renderer.setScissorTest(true);
+   renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);original(world,stereo.cameraL);
+   renderer.setViewport(w,0,size.x-w,h);renderer.setScissor(w,0,size.x-w,h);original(world,stereo.cameraR);
+   renderer.setScissorTest(false);renderer.setViewport(0,0,size.x,h);
+ };
+ enter.onclick=async()=>{
