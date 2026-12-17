@@ -91,3 +91,32 @@ scene.addEventListener('loaded',()=>{
    renderer.setScissorTest(false);renderer.setViewport(0,0,size.x,h);
  };
  enter.onclick=async()=>{
+   if(!window.isSecureContext){status.textContent='Use HTTPS for sensors';return;}
+   if(!window.DeviceOrientationEvent){status.textContent='Orientation unavailable';return;}
+   try{
+     if(typeof DeviceOrientationEvent.requestPermission==='function' && await DeviceOrientationEvent.requestPermission()!=='granted'){status.textContent='Permission denied';return;}
+   }catch(e){status.textContent='Sensor permission failed';return;}
+   saved={rotation:view.object3D.quaternion.clone()}; reference=null; raw=null;
+   view.setAttribute('look-controls','enabled',false);
+   view.setAttribute('wasd-controls','enabled',false);
+   active=true;
+   document.querySelector("#design").hidden=true;
+   enter.hidden=true; exit.hidden=false; reset.hidden=false;
+   status.textContent='Waiting for sensor data; hold phone horizontally';
+   window.addEventListener('deviceorientation',orientation);
+ };
+ reset.onclick=()=>{if(raw)reference=raw.clone();};
+ exit.onclick=()=>{
+   active=false;
+   window.removeEventListener('deviceorientation',orientation);
+   view.object3D.quaternion.copy(saved.rotation);
+   view.setAttribute('look-controls','enabled',true);
+   view.setAttribute('wasd-controls','enabled',true);
+   document.querySelector("#design").hidden=false;
+   enter.hidden=false; exit.hidden=true; reset.hidden=true;
+   status.textContent='Normal view';
+ };
+});
+</script>
+</body>
+</html>
